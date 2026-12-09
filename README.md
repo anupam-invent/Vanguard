@@ -124,7 +124,14 @@ npm start
 1. **Brute-Force Lockout**: `/auth.html`-এ ভুল পাসওয়ার্ড দিয়ে পরপর ৩ বার চেষ্টা করলে ৬০ সেকেন্ডের জন্য অ্যাকাউন্ট লক (`423 Locked`) হবে।
 2. **SQL Injection (SQLi)**: Login বা Search বক্সে `' OR '1'='1` দিলে কোনো ডেটা ফাঁস হবে না (প্যারামিটারাইজড `?` কোয়েরির কারণে)।
 3. **XSS (Cross-Site Scripting)**: Password Vault-এ `<script>alert('XSS')</script>` সেভ করলে স্ক্রিপ্ট রান হবে না (`textContent` + `CSP`) এবং `F12` কনসোলে `document.cookie`-তে `sid` (`HttpOnly`) দেখাবে না।
-4. **CSRF Attack**: লগইন অবস্থায় `F12` কনসোলে `X-CSRF-Token` ছাড়া `fetch('/api/toggle-2fa', { method: 'POST', credentials: 'same-origin' })` চালালে `403 CSRF validation failed.` দেখাবে ও `CSRF_BLOCKED` লগ হবে।
+4. **CSRF Attack**: লগইন অবস্থায় `F12` কনসোলে `X-CSRF-Token` ছাড়া নিচের রিকোয়েস্ট চালালে `403 CSRF validation failed.` দেখাবে ও `CSRF_BLOCKED` অডিট লগ হবে:
+   ```js
+   fetch('/api/toggle-2fa', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' }
+   }).then(r => r.json().then(d => console.log(r.status, d)));
+   ```
+   আউটপুট: `403 {"error":"CSRF validation failed."}` — অর্থাৎ টোকেন ছাড়া 2FA বদলানো সম্ভব নয়।
 5. **2FA & New Device Alert**: Incognito বা মোবাইল থেকে লগইন করলে `/inbox.html`-এ ৬-ডিজিটের OTP যাবে এবং লগইন শেষে `New device login detected!` অ্যালার্ট দেখাবে।
 
 ---
