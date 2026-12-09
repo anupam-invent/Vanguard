@@ -102,7 +102,7 @@ function seedDemoUsers() {
   `);
 
   insertUser.run('admin', 'admin@gmail.com', hashPassword('Admin@1234'), 'admin', 1);
-  insertUser.run('student', 'student@cyberproject.local', hashPassword('Student@1234'), 'user', 1);
+  insertUser.run('anupam', 'anupam@gmail.com', hashPassword('Anupam@1234'), 'user', 1);
 }
 
 seedDemoUsers();

@@ -38,7 +38,7 @@
 1. **`users`**: `id`, `username`, `email`, `password_hash`, `role` (`'user'`/`'admin'`), `two_factor_enabled`, `failed_attempts`, `lock_until`, `created_at`
    - *ডিফল্ট ডেমো অ্যাকাউন্ট*:
      - **Admin**: `admin` / `Admin@1234` (`admin@gmail.com`)
-     - **User**: `student` / `Student@1234` (`student@cyberproject.local`)
+     - **User**: `anupam` / `Anupam@1234` (`anupam@gmail.com`)
 2. **`sessions`**: `token` (PK), `user_id`, `csrf_token`, `device_name`, `ip_address`, `expires_at`, `created_at` (২ ঘণ্টা মেয়াদি সেশন ও CSRF টোকেন)
 3. **`otp_tokens`**: `id`, `user_id`, `purpose` (`'2fa'`, `'2fa_session'`, `'reset'`), `code_hash` (SHA-256), `expires_at`, `used`, `created_at` (৫ মিনিট মেয়াদি ও একবার ব্যবহারযোগ্য)
 4. **`known_devices`**: `id`, `user_id`, `device_hash`, `device_name`, `ip_address`, `last_seen`
