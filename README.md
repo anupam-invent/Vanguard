@@ -129,7 +129,3 @@ npm start
 5. **2FA & New Device Alert**: Incognito বা মোবাইল থেকে লগইন করলে `/inbox.html`-এ ৬-ডিজিটের OTP যাবে এবং লগইন শেষে `New device login detected!` অ্যালার্ট দেখাবে।
 
 ---
-
-## ৮. স্যারকে বলার জন্য ৩০ সেকেন্ডের Viva Summary
-
-> "Sir, our project is **Vanguard Security System**, built with Node.js, Express, and SQLite. It provides salted `scrypt` password hashing, strict password policies, 6-digit 2FA via an isolated simulated Mail & SMS Inbox, 3-attempt brute-force lockout, session-revoking password recovery, and new device login alerts. After login, users also get an **AES-256-GCM** encrypted Password Vault and cryptographic Password Generator, while admins can manage users, search logs, and export CSV audit reports. We defended against SQLi with parameterized queries, XSS with strict CSP, HttpOnly cookies, and safe DOM rendering, and CSRF with per-session `X-CSRF-Token` validation and `SameSite` cookies."
