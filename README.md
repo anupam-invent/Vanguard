@@ -115,7 +115,6 @@ npm start
 
 - **Requires**: Node.js `22.13+` (built-in `node:sqlite` without flags)
 - **Local URL**: `http://localhost:3000`
-- **Live URL**: [https://vanguard-bubt.onrender.com](https://vanguard-bubt.onrender.com)
 
 ---
 
