@@ -1,9 +1,8 @@
 # Vanguard Security System
 
-> **Bangladesh University of Business and Technology (BUBT)** — Intake: `44`  
-> **Live Demo**: [https://vanguard-bubt.onrender.com](https://vanguard-bubt.onrender.com) &nbsp;|&nbsp; **GitHub**: [anupam-invent/Vanguard](https://github.com/anupam-invent/Vanguard)
+> **Bangladesh University of Business and Technology (BUBT)** — Intake: `44`
 
-## Project Team
+## Development Team
 
 | Name | Intake | Student ID |
 |---|---|---|
