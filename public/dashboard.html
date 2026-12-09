@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard Security System — Security Console</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+      <!-- LEFT SIDEBAR / MOBILE DRAWER -->
+      <aside class="sidebar" id="appSidebar">
+        <div>
+          <div class="sidebar-top-row">
+            <div class="brand-lockup">
+              <div class="brand-mark" aria-hidden="true">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <span>Vanguard</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm mobile-only-btn"
+              id="closeSidebarBtn"
+              aria-label="Close navigation menu"
+            >
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="sidebar-nav" id="sidebarNav" aria-label="Dashboard views">
+            <button type="button" class="nav-link active" data-view="overview">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="7" height="9" x="3" y="3" rx="1" />
+                <rect width="7" height="5" x="14" y="3" rx="1" />
+                <rect width="7" height="9" x="14" y="12" rx="1" />
+                <rect width="7" height="5" x="3" y="16" rx="1" />
+              </svg>
+              <span>Overview</span>
+            </button>
+            <button type="button" class="nav-link" data-view="vault">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
+              <span>Password Vault</span>
+            </button>
+            <button type="button" class="nav-link hidden" data-view="users" id="navUsersLink">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <span>Users &amp; Access</span>
+            </button>
+            <button type="button" class="nav-link" data-view="logs">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+                <path d="M16 13H8M16 17H8M10 9H8" />
+              </svg>
+              <span>Audit Logs</span>
+            </button>
+            <button type="button" class="nav-link" data-view="security">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="11" x="3" y="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>Sessions &amp; Password</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-user">
+          <div class="user-chip">
+            <div class="avatar" id="userAvatar">U</div>
+            <div class="user-chip-meta">
+              <div class="user-chip-name" id="welcomeUser">@user</div>
+              <span id="roleBadge" class="badge badge-user">USER</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-head">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm mobile-only-btn"
+              id="mobileMenuBtn"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+            >
+              <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-title">
+              <h1 id="viewTitle">Security Console</h1>
+              <p id="viewSubtitle">Monitor access, sessions, and authentication events</p>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <form id="searchForm" class="search-box">
+              <div class="search-input-wrap">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  type="search"
+                  id="searchInput"
+                  placeholder="Search users, events, or details..."
+                  aria-label="Search users and audit logs"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <div class="notif-wrapper">
+              <button
+                type="button"
+                class="btn btn-secondary notif-btn"
+                id="notifBellBtn"
+                aria-label="Security notifications"
+                aria-expanded="false"
+              >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+              </button>
+
+              <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Recent notifications">
+                <div class="notif-popover-header">
+                  <strong>Security Notifications</strong>
+                  <span class="muted">Latest 5</span>
+                </div>
+                <div id="notifPopoverList"></div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="content-body">
+          <div id="dashAlert" class="alert hidden" role="alert"></div>
+
+          <!-- KPI STATUS STRIP (Overview) -->
+          <section id="kpiStrip" class="kpi-grid" aria-label="Security summary">
+            <div class="kpi-card">
+              <div class="kpi-label">Two-Factor Auth</div>
+              <div class="kpi-value" id="kpi2fa">—</div>
+              <div class="kpi-sub">OTP verification status</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Sessions</div>
+              <div class="kpi-value" id="kpiSessions">0</div>
+              <div class="kpi-sub">Signed-in browsers</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Known Devices</div>
+              <div class="kpi-value" id="kpiDevices">0</div>
+              <div class="kpi-sub">Verified fingerprints</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Vault Credentials</div>
+              <div class="kpi-value" id="kpiVault">0</div>
+              <div class="kpi-sub">AES-256-GCM encrypted</div>
+            </div>
+          </section>
+
+          <!-- ADMIN USER MANAGEMENT -->
+          <section id="adminSection" class="card hidden">
+            <div class="section-header">
+              <div>
+                <h3>User Management</h3>
+                <span class="muted" id="usersCountLabel">0 accounts</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="toggleCreateUserBtn">
+                + Add User
+              </button>
+            </div>
+
+            <form id="createUserForm" class="inline-form-grid hidden">
+              <div class="form-group">
+                <label for="newUserUsername">Username</label>
+                <input type="text" id="newUserUsername" required placeholder="e.g. john_doe" />
+              </div>
+              <div class="form-group">
+                <label for="newUserEmail">Email</label>
+                <input type="email" id="newUserEmail" required placeholder="john@gmail.com" />
+              </div>
+              <div class="form-group">
+                <label for="newUserPassword">Password</label>
+                <input type="password" id="newUserPassword" required placeholder="Strong@123" />
+              </div>
+              <div class="form-group">
+                <label for="newUserRole">Role</label>
+                <select id="newUserRole">
+                  <option value="user">USER</option>
+                  <option value="admin">ADMIN</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Create</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>2FA</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECURITY AUDIT LOGS -->
+          <section id="logsSection" class="card">
+            <div class="section-header">
+              <div>
+                <h3>Security Audit Logs</h3>
+                <span class="muted">Latest 10 events &bull; Time (UTC+6)</span>
+              </div>
+              <div class="filter-bar">
+                <button type="button" class="filter-pill active" data-category="all">All</button>
+                <button type="button" class="filter-pill" data-category="auth">Logins &amp; 2FA</button>
+                <button type="button" class="filter-pill" data-category="failed">Failed &amp; Locked</button>
+                <button type="button" class="filter-pill" data-category="blocked">Blocked Attacks</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">
+                  Export CSV
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time (UTC+6)</th>
+                    <th>User</th>
+                    <th>Event</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECURITY CONTROLS, PASSWORD & NOTIFICATIONS -->
+          <section id="securitySection" class="grid-2">
+            <div class="card">
+              <div class="section-header">
+                <h3>Account Security Controls</h3>
+                <button type="button" class="btn btn-secondary btn-sm" id="toggle2faBtn">
+                  2FA ON/OFF
+                </button>
+              </div>
+              <p class="muted" id="twoFaStatusText"></p>
+
+              <h4 class="sub-heading">Change Password</h4>
+              <form id="changePasswordForm">
+                <div class="form-group">
+                  <label for="curPw">Current Password</label>
+                  <input type="password" id="curPw" required autocomplete="current-password" />
+                </div>
+                <div class="form-group">
+                  <label for="newPw">New Password</label>
+                  <input type="password" id="newPw" required autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+              </form>
+
+              <h4 class="sub-heading">Active Sessions</h4>
+              <div id="sessionsList"></div>
+
+              <h4 class="sub-heading">Known Devices</h4>
+              <div id="devicesList"></div>
+            </div>
+
+            <div class="card" id="notificationsCard">
+              <div class="section-header">
+                <h3>Recent Security Notifications</h3>
+                <span class="muted">Latest 5 alerts</span>
+              </div>
+              <div id="notificationsList"></div>
+            </div>
+          </section>
+
+          <!-- PASSWORD VAULT & GENERATOR -->
+          <section id="vaultSection" class="vault-stack hidden">
+            <div class="grid-2">
+              <div class="card">
+                <div class="section-header">
+                  <h3>Password Generator</h3>
+                  <span class="badge badge-ok">CRYPTO RNG</span>
+                </div>
+                <div class="gen-output-box">
+                  <code id="genPasswordDisplay" class="gen-code mono"></code>
+                  <div class="table-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="copyGenPwBtn">Copy</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="regenPwBtn">Regenerate</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="useGenPwBtn">Use in Form</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="range-row">
+                    <label for="genLength">Password Length</label>
+                    <span id="genLengthLabel" class="mono muted">16 chars</span>
+                  </div>
+                  <input type="range" id="genLength" min="8" max="32" value="16" />
+                </div>
+
+                <div class="gen-options-grid">
+                  <label class="checkbox-row"><input type="checkbox" id="genUpper" checked /> Uppercase (A-Z)</label>
+                  <label class="checkbox-row"><input type="checkbox" id="genLower" checked /> Lowercase (a-z)</label>
+                  <label class="checkbox-row"><input type="checkbox" id="genNumbers" checked /> Numbers (0-9)</label>
+                  <label class="checkbox-row"><input type="checkbox" id="genSymbols" checked /> Symbols (!@#$)</label>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-header">
+                  <h3>Add Vault Credential</h3>
+                  <span class="badge badge-user">AES-256-GCM</span>
+                </div>
+                <form id="vaultForm">
+                  <div class="form-group">
+                    <label for="vaultSite">Site / App Name</label>
+                    <input type="text" id="vaultSite" required placeholder="e.g. GitHub, Gmail, BUBT Portal" />
+                  </div>
+                  <div class="form-group">
+                    <label for="vaultUser">Username / Email</label>
+                    <input type="text" id="vaultUser" required placeholder="username or email" />
+                  </div>
+                  <div class="form-group">
+                    <label for="vaultPass">Password</label>
+                    <div class="input-wrap">
+                      <input type="password" id="vaultPass" required placeholder="Enter or generate password" />
+                      <button type="button" class="toggle-pw-btn" id="toggleVaultFormPw" aria-label="Toggle password visibility">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="vaultNotes">Notes (Optional)</label>
+                    <input type="text" id="vaultNotes" placeholder="Recovery hint or URL" />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Save to Encrypted Vault</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <h3>Saved Vault Credentials</h3>
+                <span class="muted" id="vaultCountLabel">0 item(s)</span>
+              </div>
+              <div id="vaultEmptyState" class="muted">No saved credentials yet. Add one above!</div>
+              <div class="table-wrap hidden" id="vaultTableWrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Site / App</th>
+                      <th>Username / Email</th>
+                      <th>Password</th>
+                      <th>Notes</th>
+                      <th>Saved (UTC+6)</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vaultTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="/dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+cyber_auth.db
+cyber_auth.db-*
+.vault.key
+.env
+*.log

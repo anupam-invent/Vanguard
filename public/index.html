@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard Security System — Identity &amp; Access Platform</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="landing-shell">
+      <!-- TOP NAVIGATION -->
+      <header class="landing-nav">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <span>Vanguard</span>
+        </div>
+
+        <div class="landing-nav-actions">
+          <a href="/inbox.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <span>Inbox</span>
+          </a>
+          <a href="/auth.html" class="btn btn-primary btn-sm">
+            <span>Access your account</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="landing-main">
+        <!-- PROJECT OVERVIEW / HERO -->
+        <section class="landing-hero">
+          <div class="hero-content">
+            <div class="hero-eyebrow">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span>Cybersecurity &amp; Web Application Defense</span>
+            </div>
+            <h1>Hardened Authentication &amp; Access Control Platform</h1>
+            <p class="hero-desc">
+              Vanguard Security System is a security-first identity portal and encrypted password vault. It combines salted <strong>scrypt</strong> hashing, an <strong>AES-256-GCM</strong> personal password manager &amp; generator, 6-digit 2FA, 3-attempt brute-force lockout, password recovery, new device alerts, and SQLi, XSS &amp; CSRF defenses.
+            </p>
+
+            <div class="hero-actions">
+              <a href="/auth.html" class="btn btn-primary">
+                <span>Access your account</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </a>
+              <a href="/inbox.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>Open Mail &amp; SMS Inbox</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <img
+              src="/images/hero-shield.jpg"
+              alt="Vanguard Frosted Glass Security Shield"
+              class="hero-image"
+            />
+          </div>
+        </section>
+
+        <!-- INTERACTIVE PASSWORD GENERATOR -->
+        <section class="card landing-gen-card" aria-label="Password generator">
+          <div class="landing-gen-top">
+            <div>
+              <h3>Strong Password Generator</h3>
+              <span class="muted">Generate a secure password instantly using crypto.getRandomValues</span>
+            </div>
+            <div class="landing-gen-output-row">
+              <code id="landGenOutput" class="gen-code mono"></code>
+              <div class="table-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="landGenRegen">Regenerate</button>
+                <button type="button" class="btn btn-primary btn-sm" id="landGenCopy">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="landing-gen-controls">
+            <div class="landing-gen-slider">
+              <label for="landGenLen">Length: <span id="landGenLenVal" class="mono">16</span></label>
+              <input type="range" id="landGenLen" min="8" max="32" value="16" />
+            </div>
+            <div class="gen-chip-group">
+              <label class="checkbox-row"><input type="checkbox" id="landGenUpper" checked /> A-Z</label>
+              <label class="checkbox-row"><input type="checkbox" id="landGenLower" checked /> a-z</label>
+              <label class="checkbox-row"><input type="checkbox" id="landGenNum" checked /> 0-9</label>
+              <label class="checkbox-row"><input type="checkbox" id="landGenSym" checked /> !@#$</label>
+            </div>
+          </div>
+        </section>
+
+        <!-- CORE SECURITY ARCHITECTURE -->
+        <section class="pillars-grid" aria-label="Key security features">
+          <article class="pillar-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="11" x="3" y="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h3>Auth, 2FA &amp; Brute-Force Defense</h3>
+            <p>
+              Salted scrypt hashing, strong password policies, 6-digit 2FA via Mail &amp; SMS Gateway, 3-attempt lockout, and new device alerts.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
+            </div>
+            <h3>AES-256-GCM Password Vault</h3>
+            <p>
+              Encrypted personal credential storage with search, show/copy controls, and a cryptographic strong password generator.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3>Admin Console &amp; Web Defense</h3>
+            <p>
+              Role-based user management, live audit logs with CSV export, session revocation, and SQLi, XSS &amp; CSRF protection.
+            </p>
+          </article>
+        </section>
+
+        <!-- TEAM MEMBERS -->
+        <section class="team-section" aria-label="Project team">
+          <div class="section-header">
+            <div>
+              <h2>Project Team</h2>
+              <p class="muted">Bangladesh University of Business and Technology (BUBT)</p>
+            </div>
+          </div>
+
+          <div class="team-grid">
+            <article class="team-card">
+              <div class="team-photo-wrap">
+                <img
+                  src="/images/Anupam_Chakraborty.jpg"
+                  alt="Anupam Chakraborty"
+                  class="team-photo"
+                />
+              </div>
+              <div class="team-info">
+                <h3>Anupam Chakraborty</h3>
+                <div class="team-meta">Intake: 44</div>
+                <div class="team-meta">ID: 20235203028</div>
+              </div>
+            </article>
+
+            <article class="team-card">
+              <div class="team-photo-wrap">
+                <img
+                  src="/images/Rocktim_Paul.jpeg"
+                  alt="Rocktim Paul"
+                  class="team-photo"
+                />
+              </div>
+              <div class="team-info">
+                <h3>Rocktim Paul</h3>
+                <div class="team-meta">Intake: 44</div>
+                <div class="team-meta">ID: 20235203029</div>
+              </div>
+            </article>
+
+            <article class="team-card">
+              <div class="team-photo-wrap">
+                <img
+                  src="/images/Jahedur_Rahman.jpeg"
+                  alt="Jahedur Rahman"
+                  class="team-photo"
+                />
+              </div>
+              <div class="team-info">
+                <h3>Jahedur Rahman</h3>
+                <div class="team-meta">Intake: 44</div>
+                <div class="team-meta">ID: 20235203020</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="landing-footer">
+        <span>Vanguard Security System &bull; BUBT</span>
+        <span>Built with Node.js, Express &amp; Parameterized SQLite</span>
+      </footer>
+    </div>
+
+    <script src="/generator.js"></script>
+  </body>
+</html>
