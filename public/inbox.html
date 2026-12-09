@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mail &amp; SMS Gateway — Vanguard Security System</title>
+    <title>Mail &amp; SMS Inbox — Vanguard Security System</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
@@ -18,8 +18,8 @@
             </svg>
           </div>
           <div>
-            <div>Mail &amp; SMS Gateway</div>
-            <div class="muted">External Notification Relay &bull; Time (UTC+6)</div>
+            <div>Mail &amp; SMS Inbox</div>
+            <div class="muted">Simulated email &amp; SMS delivery &bull; Time (UTC+6)</div>
           </div>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="refreshBtn">
@@ -36,12 +36,13 @@
       <section class="card">
         <div class="section-header">
           <h3>Incoming Email &amp; SMS Messages</h3>
-          <span class="badge badge-ok">LIVE RELAY</span>
+          <span class="badge badge-ok">AUTO-REFRESH</span>
         </div>
         <div id="inboxMessages"></div>
       </section>
     </div>
 
+    <script src="/api.js"></script>
     <script src="/inbox.js"></script>
   </body>
 </html>

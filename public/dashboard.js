@@ -1,4 +1,3 @@
-let csrfToken = '';
 let currentUser = null;
 let activeView = 'overview';
 let activeCategory = 'all';
@@ -9,9 +8,9 @@ const dashAlert = document.getElementById('dashAlert');
 const VIEW_META = {
   overview: ['Security Console', 'Monitor access, sessions, and authentication events'],
   vault: ['Password Vault', 'AES-256-GCM encrypted credential storage & password generator'],
-  users: ['Users & Access', 'Create accounts, manage roles, and unlock locked users'],
-  logs: ['Audit Logs', 'Filter security events and export compliance CSV reports'],
-  security: ['Sessions & Password', 'Manage 2FA, password updates, and active devices'],
+  users: ['Users & Access', 'Create accounts, manage roles, and unlock locked accounts'],
+  logs: ['Audit Logs', 'Filter security events and export CSV audit reports'],
+  security: ['Sessions & Security', 'Manage two-factor authentication, password, sessions, and devices'],
 };
 
 let dashAlertTimer = null;
@@ -24,24 +23,6 @@ function showDashAlert(msg, type = 'success') {
     dashAlert.className = 'alert hidden';
     dashAlert.textContent = '';
   }, 5000);
-}
-
-async function apiPost(url, body = {}) {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRF-Token': csrfToken,
-    },
-    body: JSON.stringify(body),
-  });
-  let data = {};
-  try {
-    data = await res.json();
-  } catch {
-    data = { error: `Unexpected server response (HTTP ${res.status}). Restart the server if you recently updated code.` };
-  }
-  return { ok: res.ok, status: res.status, data };
 }
 
 function createBadge(text, cls) {
@@ -102,13 +83,16 @@ document.querySelectorAll('#sidebarNav .nav-link').forEach((btn) => {
 });
 
 async function loadProfile() {
-  const res = await fetch('/api/me');
-  if (res.status === 401) {
-    window.location.href = '/auth.html';
+  const { ok, status, data } = await apiGet('/api/me');
+  if (!ok) {
+    if (status === 401) {
+      window.location.href = '/auth.html';
+      return;
+    }
+    showDashAlert(data.error || 'Could not load your profile.', 'error');
     return;
   }
-  const data = await res.json();
-  csrfToken = data.csrfToken;
+  setCsrfToken(data.csrfToken);
   currentUser = data.user;
 
   document.getElementById('welcomeUser').textContent = `@${currentUser.username}`;
@@ -123,12 +107,12 @@ async function loadProfile() {
   document.getElementById('kpiDevices').textContent = String((data.devices || []).length);
 
   document.getElementById('twoFaStatusText').textContent = currentUser.twoFactorEnabled
-    ? 'Two-Factor Authentication is currently ENABLED.'
-    : 'Two-Factor Authentication is currently DISABLED.';
+    ? 'Two-factor authentication is enabled.'
+    : 'Two-factor authentication is disabled. Enable it for an extra layer of security.';
 
   document.getElementById('toggle2faBtn').textContent = currentUser.twoFactorEnabled
-    ? '2FA ON'
-    : '2FA OFF';
+    ? 'Disable 2FA'
+    : 'Enable 2FA';
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('navUsersLink').classList.toggle('hidden', !isAdmin);
@@ -226,19 +210,17 @@ function renderNotificationItems(container, notifications) {
 }
 
 function renderNotifications(notifications) {
-  const list = (notifications || []).slice(0, 5);
-  renderNotificationItems(document.getElementById('notificationsList'), list);
-  renderNotificationItems(document.getElementById('notifPopoverList'), list);
+  renderNotificationItems(document.getElementById('notificationsList'), notifications);
+  renderNotificationItems(document.getElementById('notifPopoverList'), notifications);
 }
 
 async function runSearch(query) {
   const url = `/api/dashboard/search?q=${encodeURIComponent(query)}&category=${encodeURIComponent(activeCategory)}`;
-  const res = await fetch(url);
-  if (!res.ok) return;
-  const data = await res.json();
+  const { ok, data } = await apiGet(url);
+  if (!ok) return;
 
   if (data.role === 'admin' && data.users) {
-    document.getElementById('usersCountLabel').textContent = `${data.users.length} account(s)`;
+    document.getElementById('usersCountLabel').textContent = `${data.users.length} ${data.users.length === 1 ? 'account' : 'accounts'}`;
     const tbody = document.getElementById('usersTableBody');
     tbody.textContent = '';
     data.users.forEach((u, index) => {
@@ -373,17 +355,26 @@ document.addEventListener('click', (e) => {
 });
 
 // Search & Filter Pills
+let searchTimer = null;
+
+function refreshSearch(immediate = false) {
+  clearTimeout(searchTimer);
+  const run = () => {
+    const q = document.getElementById('searchInput').value.trim();
+    runSearch(q);
+    loadVault(q);
+  };
+  if (immediate) run();
+  else searchTimer = setTimeout(run, 200);
+}
+
 document.getElementById('searchForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const q = document.getElementById('searchInput').value.trim();
-  runSearch(q);
-  loadVault(q);
+  refreshSearch(true);
 });
 
-document.getElementById('searchInput').addEventListener('input', (e) => {
-  const q = e.target.value.trim();
-  runSearch(q);
-  loadVault(q);
+document.getElementById('searchInput').addEventListener('input', () => {
+  refreshSearch();
 });
 
 document.querySelectorAll('.filter-pill').forEach((pill) => {
@@ -460,42 +451,19 @@ document.getElementById('changePasswordForm').addEventListener('submit', async (
 // ==========================================
 // Password Generator & Encrypted Vault
 // ==========================================
-async function copyTextWithFeedback(text, btn) {
-  try {
-    await navigator.clipboard.writeText(text);
-    const orig = btn.textContent;
-    btn.textContent = 'Copied!';
-    setTimeout(() => {
-      btn.textContent = orig;
-    }, 1400);
-  } catch {
-    showDashAlert('Clipboard access denied by browser.', 'error');
-  }
-}
-
 function generateStrongPassword() {
   const length = Number(document.getElementById('genLength').value) || 16;
-  document.getElementById('genLengthLabel').textContent = `${length} chars`;
+  document.getElementById('genLengthLabel').textContent = `${length} characters`;
 
-  let charset = '';
-  if (document.getElementById('genUpper').checked) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  if (document.getElementById('genLower').checked) charset += 'abcdefghijklmnopqrstuvwxyz';
-  if (document.getElementById('genNumbers').checked) charset += '0123456789';
-  if (document.getElementById('genSymbols').checked) charset += '!@#$%^&*()-_=+[]{}';
-
-  if (!charset) {
-    charset = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    document.getElementById('genLower').checked = true;
-  }
-
-  const arr = new Uint32Array(length);
-  window.crypto.getRandomValues(arr);
-  let pw = '';
-  for (let i = 0; i < length; i++) {
-    pw += charset[arr[i] % charset.length];
-  }
-  document.getElementById('genPasswordDisplay').textContent = pw;
-  return pw;
+  const password = generatePassword({
+    length,
+    upper: document.getElementById('genUpper').checked,
+    lower: document.getElementById('genLower').checked,
+    numbers: document.getElementById('genNumbers').checked,
+    symbols: document.getElementById('genSymbols').checked,
+  });
+  document.getElementById('genPasswordDisplay').textContent = password;
+  return password;
 }
 
 document.getElementById('genLength').addEventListener('input', generateStrongPassword);
@@ -506,7 +474,9 @@ document.getElementById('regenPwBtn').addEventListener('click', generateStrongPa
 
 document.getElementById('copyGenPwBtn').addEventListener('click', (e) => {
   const pw = document.getElementById('genPasswordDisplay').textContent;
-  copyTextWithFeedback(pw, e.currentTarget);
+  copyTextWithFeedback(pw, e.currentTarget, () => {
+    showDashAlert('Clipboard access denied by browser.', 'error');
+  });
 });
 
 document.getElementById('useGenPwBtn').addEventListener('click', () => {
@@ -520,15 +490,17 @@ document.getElementById('toggleVaultFormPw').addEventListener('click', () => {
 });
 
 async function loadVault(query = '') {
-  const res = await fetch(`/api/vault?q=${encodeURIComponent(query)}`);
-  if (!res.ok) return;
-  const data = await res.json();
+  const { ok, data } = await apiGet(`/api/vault?q=${encodeURIComponent(query)}`);
+  if (!ok) {
+    showDashAlert(data.error || 'Could not load your vault.', 'error');
+    return;
+  }
   const items = data.items || [];
 
   if (!query) {
     document.getElementById('kpiVault').textContent = String(items.length);
   }
-  document.getElementById('vaultCountLabel').textContent = `${items.length} item(s)`;
+  document.getElementById('vaultCountLabel').textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
   document.getElementById('vaultEmptyState').classList.toggle('hidden', items.length > 0);
   document.getElementById('vaultTableWrap').classList.toggle('hidden', items.length === 0);
 

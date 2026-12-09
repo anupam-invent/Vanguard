@@ -1,4 +1,3 @@
-let csrfToken = '';
 let lockoutTimer = null;
 
 const statusAlert = document.getElementById('statusAlert');
@@ -17,27 +16,6 @@ function showAlert(message, type = 'error') {
 function clearAlert() {
   statusAlert.className = 'alert hidden';
   statusAlert.textContent = '';
-}
-
-async function fetchCsrfToken() {
-  const res = await fetch('/api/csrf-token', { credentials: 'same-origin', cache: 'no-store' });
-  const data = await res.json();
-  csrfToken = data.csrfToken;
-}
-
-async function apiPost(url, body) {
-  if (!csrfToken) await fetchCsrfToken();
-  const res = await fetch(url, {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRF-Token': csrfToken,
-    },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json();
-  return { ok: res.ok, status: res.status, data };
 }
 
 // Password visibility toggles

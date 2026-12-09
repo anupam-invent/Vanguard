@@ -75,7 +75,7 @@
                 <rect width="18" height="11" x="3" y="11" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
-              <span>Sessions &amp; Password</span>
+              <span>Sessions &amp; Security</span>
             </button>
           </nav>
         </div>
@@ -170,9 +170,9 @@
           <!-- KPI STATUS STRIP (Overview) -->
           <section id="kpiStrip" class="kpi-grid" aria-label="Security summary">
             <div class="kpi-card">
-              <div class="kpi-label">Two-Factor Auth</div>
+              <div class="kpi-label">Two-Factor Authentication</div>
               <div class="kpi-value" id="kpi2fa">—</div>
-              <div class="kpi-sub">OTP verification status</div>
+              <div class="kpi-sub">One-time code verification</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Active Sessions</div>
@@ -182,7 +182,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Known Devices</div>
               <div class="kpi-value" id="kpiDevices">0</div>
-              <div class="kpi-sub">Verified fingerprints</div>
+              <div class="kpi-sub">Recognized browsers</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Vault Credentials</div>
@@ -283,7 +283,7 @@
               <div class="section-header">
                 <h3>Account Security Controls</h3>
                 <button type="button" class="btn btn-secondary btn-sm" id="toggle2faBtn">
-                  2FA ON/OFF
+                  Toggle 2FA
                 </button>
               </div>
               <p class="muted" id="twoFaStatusText"></p>
@@ -308,7 +308,7 @@
               <div id="devicesList"></div>
             </div>
 
-            <div class="card" id="notificationsCard">
+            <div class="card">
               <div class="section-header">
                 <h3>Recent Security Notifications</h3>
                 <span class="muted">Latest 5 alerts</span>
@@ -323,21 +323,21 @@
               <div class="card">
                 <div class="section-header">
                   <h3>Password Generator</h3>
-                  <span class="badge badge-ok">CRYPTO RNG</span>
+                  <span class="badge badge-ok">SECURE RANDOM</span>
                 </div>
                 <div class="gen-output-box">
                   <code id="genPasswordDisplay" class="gen-code mono"></code>
                   <div class="table-actions">
                     <button type="button" class="btn btn-secondary btn-sm" id="copyGenPwBtn">Copy</button>
                     <button type="button" class="btn btn-secondary btn-sm" id="regenPwBtn">Regenerate</button>
-                    <button type="button" class="btn btn-primary btn-sm" id="useGenPwBtn">Use in Form</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="useGenPwBtn">Use in Credential</button>
                   </div>
                 </div>
 
                 <div class="form-group">
                   <div class="range-row">
                     <label for="genLength">Password Length</label>
-                    <span id="genLengthLabel" class="mono muted">16 chars</span>
+                    <span id="genLengthLabel" class="mono muted">16 characters</span>
                   </div>
                   <input type="range" id="genLength" min="8" max="32" value="16" />
                 </div>
@@ -388,7 +388,7 @@
             <div class="card">
               <div class="section-header">
                 <h3>Saved Vault Credentials</h3>
-                <span class="muted" id="vaultCountLabel">0 item(s)</span>
+                <span class="muted" id="vaultCountLabel">0 items</span>
               </div>
               <div id="vaultEmptyState" class="muted">No saved credentials yet. Add one above!</div>
               <div class="table-wrap hidden" id="vaultTableWrap">
@@ -412,6 +412,8 @@
       </div>
     </div>
 
+    <script src="/api.js"></script>
+    <script src="/password.js"></script>
     <script src="/dashboard.js"></script>
   </body>
 </html>

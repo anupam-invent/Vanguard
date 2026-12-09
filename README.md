@@ -63,10 +63,13 @@ Project-cyber/
     ├── index.html     # ল্যান্ডিং পেজ (প্রজেক্ট বর্ণনা, হিরো শিল্ড, BUBT টিম, Inbox ও Auth লিংক)
     ├── auth.html      # Sign In, Register, Recover ও 2FA পেজ
     ├── dashboard.html # Security Console (Sidebar + Mobile Drawer, KPI, Search, Vault, Admin, Logs)
-    ├── inbox.html     # আলাদা Mail & SMS Gateway (অটো-রিফ্রেশ ইনবক্স)
+    ├── inbox.html     # আলাদা Mail & SMS Inbox (অটো-রিফ্রেশ ইনবক্স)
+    ├── api.js         # শেয়ারড API ক্লায়েন্ট (CSRF টোকেন, JSON GET/POST)
+    ├── password.js    # শেয়ারড ক্রিপ্টোগ্রাফিক পাসওয়ার্ড জেনারেটর ও কপি হেল্পার
     ├── app.js         # auth.html-এর ফর্ম হ্যান্ডলিং ও লাইভ পাসওয়ার্ড স্ট্রেংথ মিটার
     ├── dashboard.js   # ড্যাশবোর্ড API, সার্চ, ফিল্টার, CSV এক্সপোর্ট ও Vault/Generator
     ├── inbox.js       # /api/demo-inbox থেকে সর্বশেষ ১০টি মেসেজ লোড করা
+    ├── generator.js   # ল্যান্ডিং পেজের Strong Password Generator
     ├── styles.css     # Apple Light Glass ডিজাইন সিস্টেম ও রেসপনসিভ CSS
     ├── favicon.svg    # ভ্যানগার্ড শিল্ড লোগো ফ্যাভিকন
     └── images/        # টিম মেম্বারদের অপ্টিমাইজড ছবি ও হিরো শিল্ড (hero-shield.jpg)
@@ -99,7 +102,7 @@ Project-cyber/
     - `window.crypto.getRandomValues()` দিয়ে ৮–৩২ অক্ষরের পাসওয়ার্ড জেনারেট ও কপি করা যায়।
     - ভল্টে সেভ করা পাসওয়ার্ডগুলো `encryptVaultPassword()` দিয়ে `AES-256-GCM` (৩২-বাইট মাস্টার কী + ১২-বাইট র‍্যান্ডম IV + Auth Tag) পদ্ধতিতে এনক্রিপ্ট হয়ে `vault_items` টেবিলে থাকে।
 11. **Admin Controls, Search & Reporting**:
-    - Overview KPI Strip (`Two-Factor Auth`, `Active Sessions`, `Known Devices`, `Vault Credentials`), User Management (`+ Add User`, `Role` পরিবর্তন, `Unlock`, `Delete`), এবং Audit Logs (সর্বশেষ ১০টি লগ, ক্যাটাগরি ফিল্টার ও `Export CSV`)।
+    - Overview KPI Strip (`Two-Factor Authentication`, `Active Sessions`, `Known Devices`, `Vault Credentials`), User Management (`+ Add User`, `Role` পরিবর্তন, `Unlock`, `Delete`), এবং Audit Logs (সর্বশেষ ১০টি লগ, ক্যাটাগরি ফিল্টার ও `Export CSV`)।
    - ড্যাশবোর্ডের সব অ্যালার্ট মেসেজ ৫ সেকেন্ড পর স্বয়ংক্রিয়ভাবে অদৃশ্য হয়ে যায় এবং ল্যান্ডিং পেজেও একটি তাৎক্ষণিক **Strong Password Generator** যুক্ত আছে।
 
 ---
@@ -111,6 +114,7 @@ npm install
 npm start
 ```
 
+- **Requires**: Node.js `22.13+` (built-in `node:sqlite` without flags)
 - **Local URL**: `http://localhost:3000`
 - **Live URL**: [https://vanguard-bubt.onrender.com](https://vanguard-bubt.onrender.com)
 
@@ -128,4 +132,4 @@ npm start
 
 ## ৮. স্যারকে বলার জন্য ৩০ সেকেন্ডের Viva Summary
 
-> "Sir, our project is **Vanguard Security System**, built with Node.js, Express, and SQLite. It provides salted `scrypt` password hashing, strict password policies, 6-digit 2FA via an isolated Mail & SMS Gateway, 3-attempt brute-force lockout, session-revoking password recovery, and new device login alerts. After login, users also get an **AES-256-GCM** encrypted Password Vault and cryptographic Password Generator, while admins can manage users, search logs, and export CSV audit reports. We defended against SQLi with parameterized queries, XSS with strict CSP, HttpOnly cookies, and safe DOM rendering, and CSRF with per-session `X-CSRF-Token` validation and `SameSite` cookies."
+> "Sir, our project is **Vanguard Security System**, built with Node.js, Express, and SQLite. It provides salted `scrypt` password hashing, strict password policies, 6-digit 2FA via an isolated simulated Mail & SMS Inbox, 3-attempt brute-force lockout, session-revoking password recovery, and new device login alerts. After login, users also get an **AES-256-GCM** encrypted Password Vault and cryptographic Password Generator, while admins can manage users, search logs, and export CSV audit reports. We defended against SQLi with parameterized queries, XSS with strict CSP, HttpOnly cookies, and safe DOM rendering, and CSRF with per-session `X-CSRF-Token` validation and `SameSite` cookies."

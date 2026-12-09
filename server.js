@@ -21,14 +21,44 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const MAX_FAILED_ATTEMPTS = 3;
-const LOCKOUT_MS = 60 * 1000; // 60 seconds lockout after 3 failed attempts
-const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
-const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const LOCKOUT_MS = 60 * 1000;
+const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
+const OTP_TTL_MS = 5 * 60 * 1000;
+const USERNAME_RE = /^[a-zA-Z0-9_]{3,24}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Global middleware
+app.disable('x-powered-by');
 app.use(securityHeaders);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.body == null) req.body = {};
+  req.client = detectDevice(req);
+  next();
+});
+
+// Helper: validate username, email, and password policy for account creation
+function validateAccountInput(username, email, password) {
+  if (!USERNAME_RE.test(username)) {
+    return 'Username must be 3-24 characters (letters, numbers, underscore only).';
+  }
+  if (!EMAIL_RE.test(email)) {
+    return 'Please provide a valid email address.';
+  }
+  const policy = validatePasswordPolicy(password);
+  return policy.valid ? null : policy.errors[0];
+}
+
+// Helper: remove expired sessions and one-time codes
+function pruneExpired() {
+  const now = Date.now();
+  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now);
+  db.prepare('DELETE FROM otp_tokens WHERE expires_at <= ?').run(now);
+}
+pruneExpired();
+setInterval(pruneExpired, 15 * 60 * 1000).unref();
 
 // Helper: write a record to security audit logs
 function logAudit(username, eventType, details, ip) {
@@ -97,7 +127,7 @@ function formatLogRow(row) {
 // Middleware: verify CSRF token for state-changing requests
 function verifyCsrf(req, res, next) {
   const headerToken = req.headers['x-csrf-token'];
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   const activeSession = req.session || getActiveSession(req);
 
   if (activeSession && headerToken && headerToken === activeSession.csrf_token) {
@@ -120,7 +150,7 @@ function verifyCsrf(req, res, next) {
 
 // Helper: complete login, create session, and check for new device
 function completeLogin(req, res, user) {
-  const { deviceName, deviceHash, ip } = detectDevice(req);
+  const { deviceName, deviceHash, ip } = req.client;
   const sessionToken = generateToken(32);
   const csrfToken = generateToken(24);
   const expiresAt = Date.now() + SESSION_TTL_MS;
@@ -182,7 +212,6 @@ function completeLogin(req, res, user) {
 // 1. CSRF Token Endpoint
 // ==========================================
 app.get('/api/csrf-token', (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
   const session = getActiveSession(req);
   if (session) {
     return res.json({ csrfToken: session.csrf_token });
@@ -204,24 +233,15 @@ app.get('/api/csrf-token', (req, res) => {
 // 2. Registration Endpoint
 // ==========================================
 app.post('/api/register', verifyCsrf, (req, res) => {
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   const username = String(req.body.username || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const enable2fa = req.body.enable2fa !== false;
 
-  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
-    return res.status(400).json({
-      error: 'Username must be 3-24 characters (letters, numbers, underscore only).',
-    });
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ error: 'Please provide a valid email address.' });
-  }
-
-  const policy = validatePasswordPolicy(password);
-  if (!policy.valid) {
-    return res.status(400).json({ error: policy.errors[0], policyErrors: policy.errors });
+  const validationError = validateAccountInput(username, email, password);
+  if (validationError) {
+    return res.status(400).json({ error: validationError });
   }
 
   const existing = db
@@ -255,7 +275,7 @@ app.post('/api/register', verifyCsrf, (req, res) => {
 // 3. Login Endpoint (with 3-attempt Lockout & 2FA)
 // ==========================================
 app.post('/api/login', verifyCsrf, (req, res) => {
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   const username = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
 
@@ -351,7 +371,7 @@ app.post('/api/login', verifyCsrf, (req, res) => {
     return res.json({
       requires2FA: true,
       username: user.username,
-      message: '2FA Required: Enter the 6-digit verification code sent to your registered Email / SMS.',
+      message: 'Enter the 6-digit verification code sent to your registered email or SMS.',
     });
   }
 
@@ -362,7 +382,7 @@ app.post('/api/login', verifyCsrf, (req, res) => {
 // 4. Verify 2FA Endpoint
 // ==========================================
 app.post('/api/verify-2fa', verifyCsrf, (req, res) => {
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   const cookies = parseCookies(req);
   const pendingToken = cookies.pending_2fa;
   const code = String(req.body.code || '').trim();
@@ -406,7 +426,7 @@ app.post('/api/verify-2fa', verifyCsrf, (req, res) => {
 // 5. Password Recovery (Forgot & Reset)
 // ==========================================
 app.post('/api/forgot-password', verifyCsrf, (req, res) => {
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   const identifier = String(req.body.identifier || '').trim();
 
   const user = db
@@ -433,12 +453,12 @@ app.post('/api/forgot-password', verifyCsrf, (req, res) => {
 
   // Generic response prevents username/email enumeration
   return res.json({
-    message: 'If an account matches that username/email, a recovery code has been sent to your registered Email.',
+    message: 'If an account matches that username or email, a recovery code has been sent.',
   });
 });
 
 app.post('/api/reset-password', verifyCsrf, (req, res) => {
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   const identifier = String(req.body.identifier || '').trim();
   const code = String(req.body.code || '').trim();
   const newPassword = String(req.body.newPassword || '');
@@ -539,7 +559,7 @@ app.get('/api/me', requireAuth, (req, res) => {
 });
 
 app.post('/api/toggle-2fa', requireAuth, verifyCsrf, (req, res) => {
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   const nextState = req.session.two_factor_enabled ? 0 : 1;
   db.prepare('UPDATE users SET two_factor_enabled = ? WHERE id = ?').run(
     nextState,
@@ -570,7 +590,7 @@ app.post('/api/revoke-session', requireAuth, verifyCsrf, (req, res) => {
 });
 
 app.post('/api/logout', requireAuth, verifyCsrf, (req, res) => {
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   db.prepare('DELETE FROM sessions WHERE token = ?').run(req.session.token);
   logAudit(req.session.username, 'LOGOUT', 'User logged out.', ip);
   res.clearCookie('sid', { path: '/' });
@@ -658,7 +678,7 @@ app.post('/api/admin/unlock', requireAuth, requireAdmin, verifyCsrf, (req, res) 
   }
 
   db.prepare('UPDATE users SET failed_attempts = 0, lock_until = NULL WHERE id = ?').run(userId);
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   logAudit(req.session.username, 'ADMIN_UNLOCK', `Unlocked user '${target.username}'.`, ip);
 
   return res.json({ message: `Account '${target.username}' unlocked.` });
@@ -679,7 +699,7 @@ app.post('/api/admin/delete-user', requireAuth, requireAdmin, verifyCsrf, (req, 
   }
 
   db.prepare('DELETE FROM users WHERE id = ?').run(userId);
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   logAudit(req.session.username, 'ADMIN_DELETE_USER', `Deleted user '${target.username}'.`, ip);
 
   return res.json({ message: `User '${target.username}' deleted.` });
@@ -691,15 +711,9 @@ app.post('/api/admin/create-user', requireAuth, requireAdmin, verifyCsrf, (req, 
   const password = String(req.body.password || '');
   const role = req.body.role === 'admin' ? 'admin' : 'user';
 
-  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
-    return res.status(400).json({ error: 'Username must be 3-24 characters (letters, numbers, _).' });
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ error: 'Please provide a valid email address.' });
-  }
-  const policy = validatePasswordPolicy(password);
-  if (!policy.valid) {
-    return res.status(400).json({ error: policy.errors[0] });
+  const validationError = validateAccountInput(username, email, password);
+  if (validationError) {
+    return res.status(400).json({ error: validationError });
   }
   const existing = db.prepare('SELECT id FROM users WHERE username = ? OR email = ?').get(username, email);
   if (existing) {
@@ -710,7 +724,7 @@ app.post('/api/admin/create-user', requireAuth, requireAdmin, verifyCsrf, (req, 
     'INSERT INTO users (username, email, password_hash, role, two_factor_enabled) VALUES (?, ?, ?, ?, 1)'
   ).run(username, email, hashPassword(password), role);
 
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   logAudit(req.session.username, 'ADMIN_CREATE_USER', `Created ${role} account '${username}'.`, ip);
   return res.status(201).json({ message: `User '${username}' (${role}) created.` });
 });
@@ -727,7 +741,7 @@ app.post('/api/admin/toggle-role', requireAuth, requireAdmin, verifyCsrf, (req, 
   const nextRole = target.role === 'admin' ? 'user' : 'admin';
   db.prepare('UPDATE users SET role = ? WHERE id = ?').run(nextRole, userId);
 
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   logAudit(
     req.session.username,
     'ADMIN_ROLE_CHANGE',
@@ -757,7 +771,7 @@ app.post('/api/change-password', requireAuth, verifyCsrf, (req, res) => {
     hashPassword(newPassword),
     req.session.user_id
   );
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   logAudit(req.session.username, 'PASSWORD_CHANGED', 'User updated account password.', ip);
   sendNotification(
     req.session.user_id,
@@ -774,22 +788,30 @@ app.post('/api/change-password', requireAuth, verifyCsrf, (req, res) => {
 app.get('/api/vault', requireAuth, (req, res) => {
   const q = String(req.query.q || '').trim();
   const pattern = `%${q}%`;
-  const rows = db
-    .prepare(
-      `SELECT id, site_name, login_identifier, encrypted_password, iv, auth_tag, notes, created_at
-       FROM vault_items
-       WHERE user_id = ? AND (site_name LIKE ? OR login_identifier LIKE ? OR notes LIKE ?)
-       ORDER BY id DESC`
-    )
-    .all(req.session.user_id, pattern, pattern, pattern)
-    .map((item) => ({
-      id: item.id,
-      siteName: item.site_name,
-      loginIdentifier: item.login_identifier,
-      password: decryptVaultPassword(item.encrypted_password, item.iv, item.auth_tag),
-      notes: item.notes,
-      createdAt: formatUtcPlus6(item.created_at),
-    }));
+
+  let rows;
+  try {
+    rows = db
+      .prepare(
+        `SELECT id, site_name, login_identifier, encrypted_password, iv, auth_tag, notes, created_at
+         FROM vault_items
+         WHERE user_id = ? AND (site_name LIKE ? OR login_identifier LIKE ? OR notes LIKE ?)
+         ORDER BY id DESC`
+      )
+      .all(req.session.user_id, pattern, pattern, pattern)
+      .map((item) => ({
+        id: item.id,
+        siteName: item.site_name,
+        loginIdentifier: item.login_identifier,
+        password: decryptVaultPassword(item.encrypted_password, item.iv, item.auth_tag),
+        notes: item.notes,
+        createdAt: formatUtcPlus6(item.created_at),
+      }));
+  } catch {
+    return res.status(500).json({
+      error: 'Vault decryption failed. The encryption key no longer matches the stored credentials.',
+    });
+  }
 
   return res.json({ items: rows });
 });
@@ -804,7 +826,7 @@ app.post('/api/vault', requireAuth, verifyCsrf, (req, res) => {
     return res.status(400).json({ error: 'Site name, username/email, and password are required.' });
   }
   if (siteName.length > 80 || loginIdentifier.length > 120 || notes.length > 240) {
-    return res.status(400).json({ error: 'Input length exceeds allowed limit.' });
+    return res.status(400).json({ error: 'One or more fields are too long.' });
   }
 
   const { encrypted, iv, authTag } = encryptVaultPassword(password);
@@ -813,7 +835,7 @@ app.post('/api/vault', requireAuth, verifyCsrf, (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(req.session.user_id, siteName, loginIdentifier, encrypted, iv, authTag, notes);
 
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   logAudit(req.session.username, 'VAULT_ITEM_ADDED', `Saved encrypted credential for '${siteName}'.`, ip);
   return res.status(201).json({ message: `Credential for '${siteName}' encrypted and saved.` });
 });
@@ -833,7 +855,7 @@ app.post('/api/vault/delete', requireAuth, verifyCsrf, (req, res) => {
   }
 
   db.prepare('DELETE FROM vault_items WHERE id = ? AND user_id = ?').run(itemId, req.session.user_id);
-  const { ip } = detectDevice(req);
+  const { ip } = req.client;
   logAudit(req.session.username, 'VAULT_ITEM_DELETED', `Removed credential for '${target.site_name}'.`, ip);
 
   return res.json({ message: `Credential for '${target.site_name}' deleted.` });
@@ -856,6 +878,30 @@ app.get('/api/demo-inbox', (req, res) => {
   return res.json({ messages: rows });
 });
 
-app.listen(PORT, () => {
+// ==========================================
+// 9. Fallbacks & Error Handling
+// ==========================================
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  const message =
+    err.type === 'entity.parse.failed'
+      ? 'Invalid JSON request body.'
+      : status >= 500
+        ? 'Internal server error.'
+        : err.message;
+  res.status(status).json({ error: message });
+});
+
+const server = app.listen(PORT, () => {
   console.log(`Vanguard Security System server running at http://localhost:${PORT}`);
+});
+server.on('error', (err) => {
+  console.error(`Failed to start server: ${err.message}`);
+  process.exitCode = 1;
 });

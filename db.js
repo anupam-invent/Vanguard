@@ -5,8 +5,13 @@ const { hashPassword } = require('./security');
 const dbPath = path.join(__dirname, 'cyber_auth.db');
 const db = new DatabaseSync(dbPath);
 
-// Enable foreign keys for relational integrity
-db.exec('PRAGMA foreign_keys = ON;');
+// Enable foreign keys for relational integrity, plus WAL for concurrent readers
+db.exec(`
+  PRAGMA foreign_keys = ON;
+  PRAGMA journal_mode = WAL;
+  PRAGMA synchronous = NORMAL;
+  PRAGMA busy_timeout = 5000;
+`);
 
 // Create tables using clean, readable schema
 db.exec(`
@@ -86,6 +91,15 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
+
+  CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+  CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
+  CREATE INDEX IF NOT EXISTS idx_otp_user_purpose ON otp_tokens(user_id, purpose);
+  CREATE INDEX IF NOT EXISTS idx_otp_expiry ON otp_tokens(expires_at);
+  CREATE INDEX IF NOT EXISTS idx_devices_user ON known_devices(user_id);
+  CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
+  CREATE INDEX IF NOT EXISTS idx_audit_username ON audit_logs(username);
+  CREATE INDEX IF NOT EXISTS idx_vault_user ON vault_items(user_id);
 `);
 
 /**

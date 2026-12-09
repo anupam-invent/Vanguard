@@ -24,7 +24,7 @@
         <div class="aside-copy">
           <h1>Identity &amp; Access Security Portal</h1>
           <p>
-            Enterprise authentication built with hardened session controls, multi-factor verification, and real-time threat auditing.
+            A hardened authentication portal with secure sessions, multi-factor verification, and real-time security auditing.
           </p>
 
           <ul class="feature-list">
@@ -36,8 +36,8 @@
                 </svg>
               </span>
               <div>
-                <strong>Salted Scrypt Hashing &amp; Policy</strong>
-                <div class="muted">Per-user random salts with constant-time verification</div>
+                <strong>Salted scrypt Hashing &amp; Policy</strong>
+                <div class="muted">Unique random salt per account with timing-safe verification</div>
               </div>
             </li>
             <li>
@@ -48,7 +48,7 @@
               </span>
               <div>
                 <strong>2FA &amp; New Device Alerts</strong>
-                <div class="muted">6-digit OTP verification and unrecognized device detection</div>
+                <div class="muted">6-digit one-time code verification and unrecognized device detection</div>
               </div>
             </li>
             <li>
@@ -58,7 +58,7 @@
                 </svg>
               </span>
               <div>
-                <strong>SQLi, XSS &amp; CSRF Defense</strong>
+                <strong>SQL Injection, XSS &amp; CSRF Protection</strong>
                 <div class="muted">Parameterized queries, strict CSP, HttpOnly &amp; CSRF tokens</div>
               </div>
             </li>
@@ -76,10 +76,10 @@
         <div class="auth-card">
           <div class="auth-card-header">
             <h2>Access your account</h2>
-            <p>Sign in, register a new user, or recover credentials.</p>
+            <p>Sign in, create an account, or reset a forgotten password.</p>
           </div>
 
-          <div class="tabs" id="authTabs" role="tablist">
+          <div class="tabs" role="tablist">
             <button type="button" class="tab-btn active" data-tab="login" role="tab">Sign In</button>
             <button type="button" class="tab-btn" data-tab="register" role="tab">Register</button>
             <button type="button" class="tab-btn" data-tab="recover" role="tab">Recover</button>
@@ -111,7 +111,7 @@
           <!-- 2FA VERIFICATION FORM -->
           <form id="twoFaForm" class="hidden">
             <div class="form-group">
-              <label for="twoFaCode">Verification Code</label>
+              <label for="twoFaCode">6-Digit Verification Code</label>
               <input type="text" id="twoFaCode" class="mono" maxlength="6" placeholder="000000" required />
             </div>
             <button type="submit" class="btn btn-primary">Verify &amp; Continue</button>
@@ -193,6 +193,7 @@
       </main>
     </div>
 
+    <script src="/api.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

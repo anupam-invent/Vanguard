@@ -1,13 +1,14 @@
 {
   "name": "project-cyber",
   "version": "1.0.0",
-  "description": "",
+  "private": true,
+  "description": "Vanguard Security System — identity, 2FA, encrypted password vault, and simulated OTP inbox demo.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.13.0"
   },
   "keywords": [],
   "author": "",
