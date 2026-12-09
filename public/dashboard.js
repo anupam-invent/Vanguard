@@ -14,9 +14,16 @@ const VIEW_META = {
   security: ['Sessions & Password', 'Manage 2FA, password updates, and active devices'],
 };
 
+let dashAlertTimer = null;
+
 function showDashAlert(msg, type = 'success') {
+  if (dashAlertTimer) clearTimeout(dashAlertTimer);
   dashAlert.textContent = msg;
   dashAlert.className = `alert alert-${type}`;
+  dashAlertTimer = setTimeout(() => {
+    dashAlert.className = 'alert hidden';
+    dashAlert.textContent = '';
+  }, 5000);
 }
 
 async function apiPost(url, body = {}) {
@@ -639,6 +646,7 @@ if (new URLSearchParams(window.location.search).get('newDevice') === '1') {
     'New device login detected! A security alert has been sent to your registered Email and SMS.',
     'warning'
   );
+  window.history.replaceState({}, '', '/dashboard.html');
 }
 
 loadProfile();
