@@ -291,14 +291,20 @@ app.post('/api/login', verifyCsrf, (req, res) => {
   }
 
   // Check account lockout status
-  if (user.lock_until && Date.now() < user.lock_until) {
-    const remainingSeconds = Math.ceil((user.lock_until - Date.now()) / 1000);
-    logAudit(user.username, 'LOCKED_ATTEMPT', `Blocked login during ${remainingSeconds}s lockout.`, ip);
-    return res.status(423).json({
-      error: `Account temporarily locked due to failed attempts. Try again in ${remainingSeconds}s.`,
-      locked: true,
-      remainingSeconds,
-    });
+  if (user.lock_until) {
+    if (Date.now() < user.lock_until) {
+      const remainingSeconds = Math.ceil((user.lock_until - Date.now()) / 1000);
+      logAudit(user.username, 'LOCKED_ATTEMPT', `Blocked login during ${remainingSeconds}s lockout.`, ip);
+      return res.status(423).json({
+        error: `Account temporarily locked due to failed attempts. Try again in ${remainingSeconds}s.`,
+        locked: true,
+        remainingSeconds,
+      });
+    }
+    // Lockout expired: reset counters so the user gets a fresh 3 attempts
+    db.prepare('UPDATE users SET failed_attempts = 0, lock_until = NULL WHERE id = ?').run(user.id);
+    user.failed_attempts = 0;
+    user.lock_until = null;
   }
 
   // Verify password hash
