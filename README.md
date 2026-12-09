@@ -1,6 +1,7 @@
 # Vanguard Security System
 
-> **Bangladesh University of Business and Technology (BUBT)** — Intake: `44`
+> **Bangladesh University of Business and Technology (BUBT)** — Intake: `44`  
+> **Live Demo**: [https://vanguard-bubt.onrender.com](https://vanguard-bubt.onrender.com) &nbsp;|&nbsp; **GitHub**: [anupam-invent/Vanguard](https://github.com/anupam-invent/Vanguard)
 
 ## Project Team
 
@@ -99,6 +100,7 @@ Project-cyber/
     - ভল্টে সেভ করা পাসওয়ার্ডগুলো `encryptVaultPassword()` দিয়ে `AES-256-GCM` (৩২-বাইট মাস্টার কী + ১২-বাইট র‍্যান্ডম IV + Auth Tag) পদ্ধতিতে এনক্রিপ্ট হয়ে `vault_items` টেবিলে থাকে।
 11. **Admin Controls, Search & Reporting**:
     - Overview KPI Strip (`Two-Factor Auth`, `Active Sessions`, `Known Devices`, `Vault Credentials`), User Management (`+ Add User`, `Role` পরিবর্তন, `Unlock`, `Delete`), এবং Audit Logs (সর্বশেষ ১০টি লগ, ক্যাটাগরি ফিল্টার ও `Export CSV`)।
+   - ড্যাশবোর্ডের সব অ্যালার্ট মেসেজ ৫ সেকেন্ড পর স্বয়ংক্রিয়ভাবে অদৃশ্য হয়ে যায় এবং ল্যান্ডিং পেজেও একটি তাৎক্ষণিক **Strong Password Generator** যুক্ত আছে।
 
 ---
 
@@ -109,10 +111,21 @@ npm install
 npm start
 ```
 
-ব্রাউজারে ওপেন করো: `http://localhost:3000`
+- **Local URL**: `http://localhost:3000`
+- **Live URL**: [https://vanguard-bubt.onrender.com](https://vanguard-bubt.onrender.com)
 
 ---
 
-## ৭. স্যারকে বলার জন্য ৩০ সেকেন্ডের Viva Summary
+## ৭. সিকিউরিটি অ্যাটাক ও ডিফেন্স টেস্ট করার নিয়ম (How to Test)
+
+1. **Brute-Force Lockout**: `/auth.html`-এ ভুল পাসওয়ার্ড দিয়ে পরপর ৩ বার চেষ্টা করলে ৬০ সেকেন্ডের জন্য অ্যাকাউন্ট লক (`423 Locked`) হবে।
+2. **SQL Injection (SQLi)**: Login বা Search বক্সে `' OR '1'='1` দিলে কোনো ডেটা ফাঁস হবে না (প্যারামিটারাইজড `?` কোয়েরির কারণে)।
+3. **XSS (Cross-Site Scripting)**: Password Vault-এ `<script>alert('XSS')</script>` সেভ করলে স্ক্রিপ্ট রান হবে না (`textContent` + `CSP`) এবং `F12` কনসোলে `document.cookie`-তে `sid` (`HttpOnly`) দেখাবে না।
+4. **CSRF Attack**: লগইন অবস্থায় `F12` কনসোলে `X-CSRF-Token` ছাড়া `fetch('/api/toggle-2fa', { method: 'POST' })` চালালে `403 CSRF validation failed.` দেখাবে ও `CSRF_BLOCKED` লগ হবে।
+5. **2FA & New Device Alert**: Incognito বা মোবাইল থেকে লগইন করলে `/inbox.html`-এ ৬-ডিজিটের OTP যাবে এবং লগইন শেষে `New device login detected!` অ্যালার্ট দেখাবে।
+
+---
+
+## ৮. স্যারকে বলার জন্য ৩০ সেকেন্ডের Viva Summary
 
 > "Sir, our project is **Vanguard Security System**, built with Node.js, Express, and SQLite. It provides salted `scrypt` password hashing, strict password policies, 6-digit 2FA via an isolated Mail & SMS Gateway, 3-attempt brute-force lockout, session-revoking password recovery, and new device login alerts. After login, users also get an **AES-256-GCM** encrypted Password Vault and cryptographic Password Generator, while admins can manage users, search logs, and export CSV audit reports. We defended against SQLi with parameterized queries, XSS with strict CSP, HttpOnly cookies, and safe DOM rendering, and CSRF with per-session `X-CSRF-Token` validation and `SameSite` cookies."
